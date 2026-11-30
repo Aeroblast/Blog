@@ -283,6 +283,49 @@ article .list_item::before {
     content: "✦ ";
 }
 
+article table {
+    border-collapse: collapse;
+    margin: 0.5em auto;
+    font-size: 0.8em;
+}
+
+article table th,
+article table td {
+    border: 1px solid rgb(141, 74, 41);
+    padding: 0.1em 0.4em;
+    text-indent: 0;
+    text-align: left;
+}
+
+article table th {
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffd593;
+    font-weight: bold;
+}
+
+article table th[data-sort] {
+    cursor: pointer;
+    user-select: none;
+}
+
+article table th[data-sort]:hover {
+    color: cornsilk;
+}
+
+article table th::after {
+    font-size: small;
+    color: #ff8968;
+}
+
+article table th[data-sort="asc"]::after {
+    content: " ▲";
+
+}
+
+article table th[data-sort="desc"]::after {
+    content: " ▼";
+}
+
 .footer {
     color: #83a8ab;
     text-align: right;

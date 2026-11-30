@@ -4,16 +4,31 @@
       <table>
         <tbody>
           <tr>
-            <td><span style="cursor: pointer" @click="SwitchFilenameInput">文档</span></td>
+            <td>
+              <span style="cursor: pointer" @click="SwitchFilenameInput"
+                >文档</span
+              >
+            </td>
             <td>
               【<!--
-              --><a v-if="!activeFilenameInput" class="hide_link" ref="filename"
-                @click.prevent="$emit('direct', filename)" :href="'?n=' + filename"
-                :data-exist="loading || indexItem != null">{{
-                  filename }}</a><!--
-              --><input ref="filename_input" v-model="filenameInput" @focus="$event.target.select()"
-                @keyup.enter="$emit('direct', filenameInput.trim())" class="filename_input" type="text"
-                v-if="activeFilenameInput" /><!--               
+              --><a
+                v-if="!activeFilenameInput"
+                class="hide_link"
+                ref="filename"
+                @click.prevent="$emit('direct', filename)"
+                :href="'?n=' + filename"
+                :data-exist="loading || indexItem != null"
+                >{{ filename }}</a
+              ><!--
+              --><input
+                ref="filename_input"
+                v-model="filenameInput"
+                @focus="$event.target.select()"
+                @keyup.enter="$emit('direct', filenameInput.trim())"
+                class="filename_input"
+                type="text"
+                v-if="activeFilenameInput"
+              /><!--               
               -->】;<span class="article_log">{{ log }}</span>
             </td>
           </tr>
@@ -24,8 +39,12 @@
           <tr v-if="indexItem && indexItem.tags.length > 0">
             <td>标签:</td>
             <td>
-              <div class="tag" v-for="tag in indexItem.tags" :key="tag"
-                @click.stop="$emit('tag', { name: tag, index: indexItem })">
+              <div
+                class="tag"
+                v-for="tag in indexItem.tags"
+                :key="tag"
+                @click.stop="$emit('tag', { name: tag, index: indexItem })"
+              >
                 {{ tag }}
               </div>
             </td>
@@ -34,11 +53,20 @@
       </table>
     </div>
     <p class="password_zone" :data-display="waitPassword">
-      加密内容：<input @keyup.enter="TryLoadEncrypted(passwordInput)" v-model="passwordInput" class="password_input"
-        type="text" />
+      加密内容：<input
+        @keyup.enter="TryLoadEncrypted(passwordInput)"
+        v-model="passwordInput"
+        class="password_input"
+        type="text"
+      />
     </p>
   </div>
-  <article :data-mode="mode" class="main_width" v-html="renderedContent" ref="article"></article>
+  <article
+    :data-mode="mode"
+    class="main_width"
+    v-html="renderedContent"
+    ref="article"
+  ></article>
   <div class="footer main_width">
     <div>
       ©<span> Aeroblast </span><br /><a href="./"> Home </a>|<a href="?n=about">
@@ -50,7 +78,10 @@
 <script>
 import { TryGetDate } from "../utils.js";
 import { CryptoJS } from "../lib/aes.js";
-import { RetroFilter_ApplyToImages, RetroFilter_ApplyToVideos } from "./RetroFilter.js";
+import {
+  RetroFilter_ApplyToImages,
+  RetroFilter_ApplyToVideos,
+} from "./RetroFilter.js";
 
 export default {
   name: "Atxt-Article",
@@ -133,8 +164,9 @@ export default {
         if (codeBlocks.length > 0) {
           (async () => {
             const hljs = (await import("highlight.js/lib/common")).default;
-            const lang_dos = (await import('highlight.js/lib/languages/dos')).default;
-            hljs.registerLanguage('dos', lang_dos);
+            const lang_dos = (await import("highlight.js/lib/languages/dos"))
+              .default;
+            hljs.registerLanguage("dos", lang_dos);
             codeBlocks.forEach((block) => {
               hljs.highlightElement(block);
             });
@@ -151,6 +183,11 @@ export default {
         }
         RetroFilter_ApplyToImages("img.retro");
         RetroFilter_ApplyToVideos("video.retro");
+
+        const tables = this.$refs.article.querySelectorAll("table");
+        for (const table of tables) {
+          AttachTableSort(table);
+        }
       });
       this.$emit("loaded", { toc: this.toc });
     },
@@ -186,9 +223,8 @@ export default {
           const input = this.$refs.filename_input;
           input.focus();
         });
-
       }
-    }
+    },
   },
 
   mounted() {
@@ -257,22 +293,23 @@ const atxtRegexList = [
   [/\[url=(.*?)\](.*?)\[\/url\]/, '<a href="$1" target="_blank">$2</a>'],
   [/\[url\](.*?)\[\/url\]/, '<a href="$1" target="_blank">$1</a>'],
   [/^\+ (.*)/, '<p class="list_item">$1</p>'],
-  [/`(.+?)`/,'<span class="inline-code">$1</span>'],
+  [/`(.+?)`/, '<span class="inline-code">$1</span>'],
 ];
 const atxtRegexList_HeadingSubset = [
   [/\[color=(.*?)\](.*?)\[\/color\]/, '<span style="color:$1">$2</span>'],
   [/\[ruby=(.*?)\](.*?)\[\/ruby\]/, "<ruby>$2<rt>$1</rt></ruby>"],
   [/\[s\](.*?)\[\/s\]/, "<s>$1</s>"],
   [/\[tag\](.*?)\[\/tag\]/, '<span class="tag">$1</span>'],
-  [/\[link=(.*?)\](.*?)\[\/link\]/, '<span>$2</span>'],
-  [/\[link\](.*?)\[\/link\]/, '<span>$1</span>'],
-  [/\[url=(.*?)\](.*?)\[\/url\]/, '<span>$2</span>'],
-  [/\[url\](.*?)\[\/url\]/, '<span>$1</span>'],
+  [/\[link=(.*?)\](.*?)\[\/link\]/, "<span>$2</span>"],
+  [/\[link\](.*?)\[\/link\]/, "<span>$1</span>"],
+  [/\[url=(.*?)\](.*?)\[\/url\]/, "<span>$2</span>"],
+  [/\[url\](.*?)\[\/url\]/, "<span>$1</span>"],
 ];
 
 function RenderContent(lines, filename) {
   let r = "";
   let encodeState = "";
+  let tableHeaderDone = false;
   let count = 0;
   let leveledBlockStack = [];
   const toc = {
@@ -281,12 +318,14 @@ function RenderContent(lines, filename) {
     children: [],
     level: 0,
     parent: null,
-    selector: "article"
+    selector: "article",
   };
   let currentTocParent = toc;
   for (const line of lines) {
     count++;
     let rendered = line.replace("\r", "");
+
+    // START OF encodeState process
     if (encodeState == "code") {
       if (rendered == "[/code]") {
         encodeState = "";
@@ -296,23 +335,64 @@ function RenderContent(lines, filename) {
       r += ReplaceEntity(rendered) + "\n";
       continue;
     }
-    let spMatch = /\[code=(.*?)\]/.exec(rendered);
-    if (rendered == "[code]" || spMatch) {
+    if (encodeState == "TSV" || encodeState == "CSV") {
+      if (rendered == "[/" + encodeState + "]") {
+        r += "</tbody></table>";
+        encodeState = "";
+        tableHeaderDone = false;
+        continue;
+      }
+      const cells = SplitTableRow(rendered, encodeState);
+      if (!tableHeaderDone) {
+        r += "<table><thead><tr>";
+        for (const cell of cells) {
+          r += "<th>" + RenderTableCell(cell) + "</th>";
+        }
+        r += "</tr></thead><tbody>";
+        tableHeaderDone = true;
+      } else {
+        r += "<tr>";
+        for (const cell of cells) {
+          r += "<td>" + RenderTableCell(cell) + "</td>";
+        }
+        r += "</tr>";
+      }
+      continue;
+    }
+    //   END OF encodeState process
+
+    // START OF encodeState start tags
+    let codeStartTagMatch = /\[code=(.*?)\]/.exec(rendered);
+    if (rendered == "[code]" || codeStartTagMatch) {
       encodeState = "code";
-      if (spMatch) {
+      if (codeStartTagMatch) {
         r += rendered.replace(/\[code=(.*?)\]/, "<pre><code class='lang-$1'>");
       } else {
         r += "<pre><code class='hljs nohighlight'>";
       }
       continue;
     }
+    let codeStateChanged = false;
+    switch (rendered) {
+      case "[TSV]":
+      case "[CSV]":
+        encodeState = rendered.substring(1, 4);
+        tableHeaderDone = false;
+        codeStateChanged = true;
+        break;
+    }
+    if (codeStateChanged) {
+      continue;
+    }
+    //   END OF encodeState start tags
+
     //[time]
-    spMatch = /\[time\](.*?)\[\/time\]/.exec(rendered);
-    if (spMatch) {
-      let time = TryGetDate(spMatch[1]);
+    codeStartTagMatch = /\[time\](.*?)\[\/time\]/.exec(rendered);
+    if (codeStartTagMatch) {
+      let time = TryGetDate(codeStartTagMatch[1]);
       rendered = rendered.replace(
-        spMatch[0],
-        "<p class='time' >" + sharedDatetimeFormat.format(time) + "</p>"
+        codeStartTagMatch[0],
+        "<p class='time' >" + sharedDatetimeFormat.format(time) + "</p>",
       );
     }
 
@@ -320,10 +400,12 @@ function RenderContent(lines, filename) {
     if (titleTest.matches.length > 0) {
       rendered = titleTest.result;
       const heading_text = titleTest.matches[0][1];
-      toc.html = RenderContentLine(heading_text, atxtRegexList_HeadingSubset).result;
+      toc.html = RenderContentLine(
+        heading_text,
+        atxtRegexList_HeadingSubset,
+      ).result;
       toc.text = heading_text;
     }
-
 
     let leveledBlockTest = RenderContentLine(rendered, [atxtLeveledBlockRegex]);
     rendered = leveledBlockTest.result;
@@ -333,9 +415,10 @@ function RenderContent(lines, filename) {
       const entry = {
         level: level,
         text: heading_text,
-        html: RenderContentLine(heading_text, atxtRegexList_HeadingSubset).result,
+        html: RenderContentLine(heading_text, atxtRegexList_HeadingSubset)
+          .result,
         children: [],
-      }
+      };
       while (leveledBlockStack.length > 0) {
         const lastlevel = leveledBlockStack[leveledBlockStack.length - 1];
         if (lastlevel > level) {
@@ -347,7 +430,8 @@ function RenderContent(lines, filename) {
           rendered = "</div>\n" + rendered;
           break;
         } else if (lastlevel < level) {
-          currentTocParent = currentTocParent.children[currentTocParent.children.length - 1];
+          currentTocParent =
+            currentTocParent.children[currentTocParent.children.length - 1];
           break;
         }
       }
@@ -357,15 +441,11 @@ function RenderContent(lines, filename) {
       entry.selector = "#" + entry.id;
       leveledBlockStack.push(level);
 
-
-
       if (needDrawOut(heading_text)) {
         rendered = rendered.replace(/(<h[1-6])/, "$1 class='drawout-h'");
       }
 
       rendered = rendered.replace(/(<h[1-6])/, `$1 id='${entry.id}'`);
-
-
     }
 
     rendered = RenderContentLine(rendered, atxtBlockRegexList).result;
@@ -402,8 +482,9 @@ function RenderContent(lines, filename) {
           }
         }
         let html;
-        let sizeStyle = `${w ? "width:" + w + ";" : ""}${h ? "height:" + h + ";" : ""
-          }`;
+        let sizeStyle = `${w ? "width:" + w + ";" : ""}${
+          h ? "height:" + h + ";" : ""
+        }`;
         if (tag == "video") {
           html = ` <video class='aimg${classNames}'
             style='${sizeStyle}'
@@ -411,8 +492,9 @@ function RenderContent(lines, filename) {
             src='${imageRoot + path}' 
             onclick='this.paused?this.play():this.pause()'></video>`;
         } else {
-          html = `<img class='aimg${classNames}' style='${sizeStyle}' src='${imageRoot + path
-            }'>`;
+          html = `<img class='aimg${classNames}' style='${sizeStyle}' src='${
+            imageRoot + path
+          }'>`;
         }
         rendered = rendered.replace(match[0], html);
       } while (match);
@@ -453,6 +535,115 @@ function RenderContent(lines, filename) {
   const text = r;
   // console.log(toc)
   return { text, toc };
+}
+
+function SplitTableRow(line, type) {
+  const delimiter = type == "CSV" ? "," : "\t";
+  const cells = [];
+  let current = "";
+  let inQuote = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (type == "CSV" && ch == '"') {
+      if (inQuote && line[i + 1] == '"') {
+        current += '"';
+        i++;
+      } else {
+        inQuote = !inQuote;
+      }
+    } else if (ch == delimiter && !inQuote) {
+      cells.push(current);
+      current = "";
+    } else {
+      current += ch;
+    }
+  }
+  cells.push(current);
+  return cells;
+}
+
+function RenderTableCell(cell) {
+  return RenderContentLine(cell.trim(), atxtRegexList).result;
+}
+
+// 保存每个表格的原始行顺序，用于恢复到“非激活”状态
+const tableOriginalRows = new WeakMap();
+
+function AttachTableSort(table) {
+  const headerCells = table.querySelectorAll("thead th");
+  if (headerCells.length === 0) return;
+
+  const tbody = table.querySelector("tbody");
+  if (!tbody) return;
+
+  const originalRows = Array.from(tbody.children);
+  tableOriginalRows.set(table, originalRows);
+
+  headerCells.forEach((th, index) => {
+    th.dataset.sort = "";
+    th.onclick = () => SortByColumn(table, th, index);
+  });
+}
+
+function SortByColumn(table, th, index) {
+  const next =
+    th.dataset.sort === "asc" ? "desc" : th.dataset.sort === "desc" ? "" : "asc";
+
+  const headerCells = table.querySelectorAll("thead th");
+  headerCells.forEach((cell) => (cell.dataset.sort = ""));
+
+  const tbody = table.querySelector("tbody");
+
+  if (next === "") {
+    // 恢复原始顺序
+    const originalRows = tableOriginalRows.get(table);
+    if (originalRows) {
+      tbody.innerHTML = "";
+      for (const row of originalRows) tbody.appendChild(row);
+    }
+    return;
+  }
+
+  th.dataset.sort = next;
+
+  const rows = Array.from(tbody.children);
+  const values = rows.map((row) => {
+    const cell = row.children[index];
+    return cell ? cell.textContent.trim() : "";
+  });
+
+  const numeric = IsNumericColumn(values);
+
+  // 为稳定排序记录原始位置
+  const indexed = rows.map((row, i) => ({ row, value: values[i], i }));
+
+  indexed.sort((a, b) => {
+    const cmp = CompareValues(a.value, b.value, numeric);
+    if (cmp !== 0) return next === "asc" ? cmp : -cmp;
+    return a.i - b.i;
+  });
+
+  for (const item of indexed) tbody.appendChild(item.row);
+}
+
+function IsNumericColumn(values) {
+  let hasValue = false;
+  for (const v of values) {
+    if (v === "") continue;
+    hasValue = true;
+    if (isNaN(Number(v))) return false;
+  }
+  return hasValue;
+}
+
+function CompareValues(a, b, numeric) {
+  if (a === "" && b === "") return 0;
+  if (a === "") return 1; // 空值始终排在末尾
+  if (b === "") return -1;
+  if (numeric) {
+    return Number(a) - Number(b);
+  }
+  return a.localeCompare(b);
 }
 
 function RenderContentLine(line, reg) {
@@ -522,7 +713,7 @@ td {
   vertical-align: super;
 }
 
-tr>td:nth-child(1) {
+tr > td:nth-child(1) {
   white-space: nowrap;
 }
 </style>
